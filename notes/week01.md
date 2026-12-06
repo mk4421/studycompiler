@@ -28,10 +28,12 @@ make test
 作業用ディレクトリで `ret42.c` を作る:
 
 ```c
-int main() {
+int main(void) {
   return 42;
 }
 ```
+
+※ `int main()` と空カッコで書くと、chibicc は「引数の数が不明（可変長引数）」として扱い、引数レジスタを保存するコードを大量に出力する。比べやすくするため `(void)` を付ける。
 
 ```sh
 gcc -S -O0 -masm=intel ret42.c -o ret42_gcc.s   # gcc の出力
@@ -40,6 +42,8 @@ cat ret42_gcc.s ret42_chibicc.s
 
 gcc ret42.c -o ret42 && ./ret42; echo $?          # 42 と表示される
 ```
+
+見るポイント: gcc 側の `.cfi_...` と `endbr64` は読み飛ばしてよい。chibicc 側は AT&T 記法なので `mov $42, %rax` のようにオペランドの左右が逆になる。
 
 余裕があれば `return 1 + 2 * 3;` や、別の関数を呼ぶ例に変えて、出力がどう変わるか見る。
 
